@@ -1,0 +1,28 @@
+{
+  "baseline": "D:\\VScode\\JV_UAV\\experiments\\lower_v5_p8_energy_ablation",
+  "baseline_sha256": {
+    "agent.py": "038cd4387628b2d1edd40cadb70de63fa13115d860a3182943e9ce824c859113",
+    "compare_policies.py": "3a86b6f29c905f9acc37623f70144e00050361021f77ec7029b60a4e6e076d9e",
+    "config.yaml": "835a168af62cd5d11cf71421545639b59da79c72bf5323a2b8e7f261a15b64d0",
+    "environment.py": "e654f53620aee5331cf9cf62bcd8d61569f6ab5aa0dfd4a843e4dec377c7a26f",
+    "environment.yaml": "59089c2206779a43006b5fc62993f66c84bfa9a0fe9bd576f99b29af4a1199ee",
+    "evaluate.py": "350d93e2e7cdc5e41d943e1671a416f2beffbeb57183865db104656be09f0df6",
+    "pack_results.py": "abdc371c4733d8685757c08f7cfa898a2af70c50480537af28d9bd70dbd2544c",
+    "plots.py": "50ce60b601d975c82afc937c39a5711a9abdc84d31c8dc335e3e1b8238cfa388",
+    "redraw.py": "4ba0847b1c686ba27828db8dab0f8c78e4c40169f0502612a7e147b707c10ff6",
+    "train.py": "c33bdd512f3c3f392e89e2892d951a187867341d4286227e006e75f4d0d2c3ef",
+    "verify.py": "2dc2289847a384c63d812a152fc3bf1ab3d72a827dbb0999318f4b1d8c87f7ae"
+  },
+  "agent_unchanged": true,
+  "variants": [
+    "max_collect_discounted",
+    "collect_difference"
+  ],
+  "default_gamma": 0.95,
+  "default_energy": "real",
+  "packet_scale": 2000.0,
+  "collection_p": 8.0,
+  "c1": 1.0,
+  "c2": 5.0,
+  "changes": "Only reward definition, associated diagnostics/CLI/identity checks; original V5 physics, network, observations, exploration and update/reset flow preserved."
+}
