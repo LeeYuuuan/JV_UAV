@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 from enum import IntEnum
 import numpy as np
+from safety_diagnostics import events_for_row, summarize_safety
 from jv_uav.models import SimpleEnergyModel, FullClearNearestService
 from jv_uav.sensor_generator import generate_sensor_positions
 
@@ -432,6 +433,7 @@ class Environment:
         row.update(assigned_target_xy=obs_before['assigned_xy'].tolist(),
                    assigned_distance_before_m=np.linalg.norm(obs_before['assigned_xy'][ids]-before[ids],axis=1).tolist(),
                    assigned_distance_after_m=np.linalg.norm(obs_before['assigned_xy'][ids]-np.asarray(row['position_after'])[ids],axis=1).tolist())
+        row["safety_events"]=events_for_row(row,self.dt,self.cfg["check_every"])
         self.rows.append(row)
         return nxt, row['reward'], False, self.step_count >= self.cfg['episode_steps'], row
 
@@ -478,7 +480,8 @@ class Environment:
                     assigned_hits=sum(r['assigned_hits'] for r in rows),
                     energy_deficit_uav_steps=sum(r['energy_deficit_uav_steps'] for r in rows),
                     peak_energy_deficit_soc=float(max(max(r['energy_deficit_soc']) for r in rows)),
-                    depletion_count=sum(len(r['depleted_ids'])+len(r['return_failed_ids']) for r in rows),
+                    depletion_count=summarize_safety(rows,self.dt,self.cfg['check_every'])['death_count'],
+                    **summarize_safety(rows,self.dt,self.cfg['check_every']),
                     penalty_count=sum(len(r['penalty_ids']) for r in rows),
                     **{f'reward_{k}':float(sum(r['terms'][k] for r in rows)) for k in rows[0]['terms']})
 

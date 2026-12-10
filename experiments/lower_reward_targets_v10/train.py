@@ -22,6 +22,7 @@ from jv_uav.config import load_config
 from environment import Environment
 from agent import SAC, Replay
 from plots import training, evaluation
+from safety_diagnostics import VERSION as DIAGNOSTICS_VERSION, summarize_safety
 
 FORMAT = 'displacement_reward_targets_v10'
 
@@ -163,7 +164,7 @@ class Trainer:
         return action,sources,epsilon
 
     def save(self,path):
-        state = dict(format=FORMAT,world=self.world,cfg=self.cfg,env=self.env.state_dict(),
+        state = dict(format=FORMAT,diagnostics_version=DIAGNOSTICS_VERSION,world=self.world,cfg=self.cfg,env=self.env.state_dict(),
                      sac=self.sac.state_dict(),replay=self.replay,behavior_rng=self.behavior_rng.bit_generator.state,
                      torch_rng=torch.get_rng_state(),python_rng=random.getstate(),numpy_rng=np.random.get_state(),
                      cuda_rng=torch.cuda.get_rng_state_all() if self.sac.device.type=='cuda' else None)
@@ -195,7 +196,9 @@ class Trainer:
             for _ in range(self.cfg['episode_steps']):
                 obs=env.observation()
                 if env.step_count<80:probes.append(dict(step=env.step_count+1,**self.sac.diagnostics(obs)))
-                env.step(self.sac.act(obs,deterministic=True))
+                row=env.step(self.sac.act(obs,deterministic=True))[4]
+                for event in row['safety_events']:
+                    append(output/'eval_safety_events.jsonl',dict(event,training_steps=self.steps,updates=self.updates,seed=seed,phase='eval'))
             summary=env.summary() | dict(seed=seed,training_steps=self.steps,updates=self.updates,
                                          revision=self.cfg['revision'],policy='actor_mean_only')
             self.evals.append(summary)
@@ -207,7 +210,7 @@ class Trainer:
                 json.dump(dict(sensor_xy=env.sensor_xy.tolist(),rows=env.rows,action_distribution=probes),stream,separators=(',',':'),allow_nan=False)
             evaluation(env,folder)
             append(output/'eval.jsonl',summary)
-            print(f"  eval seed={seed} R={summary['episode_reward']:.2f} Bmax(mean/worst)={summary['mean_max_backlog']:.1f}/{summary['worst_max_backlog']:.1f} coverage={summary['coverage_fraction']:.1%} serving={summary['mean_serving']:.2f}",flush=True)
+            print(f"  eval seed={seed} R={summary['episode_reward']:.2f} Bmax(mean/worst)={summary['mean_max_backlog']:.1f}/{summary['worst_max_backlog']:.1f} coverage={summary['coverage_fraction']:.1%} serving={summary['mean_serving']:.2f} dead={summary['death_count']} unsafe={summary['unsafe_check_count']}",flush=True)
         score=float(np.mean([r['mean_max_backlog'] for r in results]))
         def policy_snapshot(path):
             path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
@@ -228,13 +231,13 @@ class Trainer:
 def provenance(output,trainer,args):
     stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     folder=output/'provenance'/stamp;folder.mkdir(parents=True)
-    sources=sorted(HERE.glob('*.py'))+sorted(HERE.glob('*.yaml'))+sorted(HERE.glob('*.md'))+sorted(HERE.glob('BASELINE_MANIFEST.json'))+sorted((ROOT/'src/jv_uav').rglob('*.py'))
+    sources=sorted(HERE.glob('*.py'))+sorted(HERE.glob('*.yaml'))+sorted(HERE.glob('*.md'))+sorted(HERE.glob('BASELINE_MANIFEST.json'))+sorted(HERE.glob('LOGGING_MANIFEST.json'))+sorted((ROOT/'src/jv_uav').rglob('*.py'))
     manifest={}
     with zipfile.ZipFile(folder/'source.zip','w',zipfile.ZIP_DEFLATED) as archive:
         for source in sources:
             name=source.relative_to(ROOT).as_posix();data=source.read_bytes()
             manifest[name]=hashlib.sha256(data).hexdigest();archive.writestr(name,data)
-    write_json(folder/'manifest.json',dict(revision=trainer.cfg['revision'],checkpoint_format=FORMAT,files_sha256=manifest,
+    write_json(folder/'manifest.json',dict(diagnostics_version=DIAGNOSTICS_VERSION,revision=trainer.cfg['revision'],checkpoint_format=FORMAT,files_sha256=manifest,
                arguments={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()},
                torch=torch.__version__,device=str(trainer.sac.device),starting_steps=trainer.steps,
                description='V10 target control: V9 reward with potential beta0.5; unique per-UAV targets versus one team oldest target and nearest-serving-UAV potential. Original physics/network preserved.'))
@@ -277,7 +280,7 @@ def main():
                 trainer.env.cfg.get('energy_mode') != trainer.cfg['energy_mode']):
             parser.error('checkpoint environment reward differs from trainer configuration')
         if args.seed is not None and args.seed!=trainer.cfg['seed']:parser.error('resume seed mismatch')
-        for name in ('episodes.jsonl','losses.jsonl','progress.jsonl','eval.jsonl'):
+        for name in ('episodes.jsonl','losses.jsonl','progress.jsonl','eval.jsonl','train_safety_events.jsonl','eval_safety_events.jsonl'):
             path=output/name
             if path.exists():
                 for line in reversed(path.read_text(encoding='utf-8').splitlines()):
@@ -293,7 +296,9 @@ def main():
         if args.seed is not None:cfg['seed']=args.seed
         trainer=Trainer(load_config(args.env_config),cfg,device)
     cfg=trainer.cfg
-    write_json(output/'resolved_config.json',dict(environment=trainer.world,training=cfg))
+    write_json(output/'resolved_config.json',dict(environment=trainer.world,training=cfg,diagnostics_version=DIAGNOSTICS_VERSION))
+    for name in ('train_safety_events.jsonl','eval_safety_events.jsonl'):
+        (output/name).touch(exist_ok=True)
     provenance(output,trainer,args)
     end=trainer.steps+(args.steps or cfg['total_steps']);started=time.monotonic()
     print(f"{cfg['revision']} | device={device} | additional steps={end-trainer.steps} | output={output}",flush=True)
@@ -313,15 +318,21 @@ def main():
             # Store the physical successor BEFORE reset. Truncation is not termination.
             trainer.replay.add(obs,action,reward,nxt,terminated)
             trainer.steps+=1
+            for event in row['safety_events']:
+                append(output/'train_safety_events.jsonl',dict(event,training_steps=trainer.steps,policy_updates=trainer.updates,episode=trainer.episodes+1,phase='train'))
             if trainer.steps>=cfg['sac']['learning_starts'] and len(trainer.replay.items)>=cfg['sac']['batch_size']:
                 trainer.last_loss=trainer.sac.update(trainer.replay.sample(cfg['sac']['batch_size']))
                 trainer.updates+=1;trainer.pending_losses.append(trainer.last_loss)
             if trainer.steps%cfg['loss_log_every']==0:
+                safety_so_far=summarize_safety(trainer.env.rows,trainer.env.dt,cfg['check_every'])
                 status=dict(revision=cfg['revision'],training_steps=trainer.steps,updates=trainer.updates,
                             episode=trainer.episodes+1,episode_step=trainer.env.step_count,
                             reward=reward,max_backlog=row['max_backlog'],serving=len(obs['ids']),
                             episode_reward_so_far=float(sum(r['reward'] for r in trainer.env.rows)),
                             soc=trainer.env.soc.tolist(),status=trainer.env.status.tolist(),
+                            diagnostics_version=DIAGNOSTICS_VERSION,
+                            deaths_so_far=safety_so_far['death_count'],
+                            unsafe_checks_so_far=safety_so_far['unsafe_check_count'],
                             last_losses=trainer.last_loss.copy(),
                             source_counts=trainer.source_counts.copy(),epsilon=epsilon)
                 status.update(reward_terms=row['terms'],task_cost=row['task_cost'],
@@ -345,7 +356,7 @@ def main():
                     with gzip.open(trace/f'episode_{trainer.episodes:06d}.json.gz','wt',encoding='utf-8') as stream:
                         json.dump(trainer.env.rows,stream,separators=(',',':'),allow_nan=False)
                 trainer.source_counts=dict(actor=0,greedy=0,random=0)
-                print(f"[update {trainer.updates:07d}] steps={trainer.steps:08d} ep={trainer.episodes:05d} R={summary['episode_reward']:.2f} Bmax={summary['mean_max_backlog']:.1f} serving={summary['mean_serving']:.2f} actor={trainer.last_loss.get('actor_loss',0):.3f} critic={trainer.last_loss.get('critic_loss',0):.3f} elapsed={(time.monotonic()-started)/60:.1f}m",flush=True)
+                print(f"[update {trainer.updates:07d}] steps={trainer.steps:08d} ep={trainer.episodes:05d} R={summary['episode_reward']:.2f} Bmax={summary['mean_max_backlog']:.1f} serving={summary['mean_serving']:.2f} dead={summary['death_count']} unsafe={summary['unsafe_check_count']} actor={trainer.last_loss.get('actor_loss',0):.3f} critic={trainer.last_loss.get('critic_loss',0):.3f} elapsed={(time.monotonic()-started)/60:.1f}m",flush=True)
                 training(trainer.history,trainer.losses,trainer.evals,output)
             if trainer.steps%cfg['eval_every']==0:
                 trainer.evaluate(output)

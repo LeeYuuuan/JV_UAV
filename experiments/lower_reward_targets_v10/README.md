@@ -1,5 +1,7 @@
 # Lower target control V10
 
+Safety logging update: see SAFETY_LOGGING.md. Actual service/return energy deaths and still-alive unsafe return checks are recorded separately, plotted at their physical locations and tracked over training/evaluation. Existing V10 checkpoints can resume unchanged; no reward/physics/learning changes. backfill_safety.py reconstructs old saved traces without overwriting training logs.
+
 Two independent controls; V9 source/results remain unchanged. Shared network architecture and original V5 observations/physics/exploration are retained, except the target-coordinate context described below. Fresh runs required.
 
 ## Common reward repair

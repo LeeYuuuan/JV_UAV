@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Circle
 from matplotlib.lines import Line2D
 import numpy as np
+from safety_plots import mark_events, legend_handles, evaluation_safety, training_safety
 
 
 COLORS = plt.get_cmap('tab10').colors
@@ -60,16 +61,18 @@ def evaluation(env, output, trajectory_steps=80, page_steps=20):
             ax.annotate(f'U{i}',endpoint,xytext=tuple(offset),textcoords='offset points',
                         fontsize=8,color=COLORS[i],ha='center',va='center',
                         arrowprops=dict(arrowstyle='-',color=COLORS[i],lw=.65),zorder=7)
+        mark_events(ax,rows,float(env.world['time']['low_step_sec']),env.cfg['check_every'],env.size)
         ax.set(xlim=(0,env.size),ylim=(0,env.size),aspect='equal',xlabel='East / m',ylabel='North / m',
                title=f'Steps {start+1}-{end} | backlog at step {end}')
         ax.grid(alpha=.15)
     fig.suptitle('All UAVs | solid: service; dashed: actual return; shading: service footprints',fontsize=13,y=.98)
     handles=[Line2D([0],[0],color=COLORS[i],label=f'U{i}') for i in range(env.n)]
     fig.legend(handles=handles,ncol=env.n,loc='lower center',bbox_to_anchor=(.45,.025))
-    fig.text(.45,.009,'Endpoints precede the 20-step full/home reset; panels are successive UAV cycles.',ha='center',fontsize=9)
+    fig.text(.45,.009,'X: actual energy depletion; open diamond: unsafe return check (alive). Endpoints precede home reset.',ha='center',fontsize=8)
     fig.subplots_adjust(left=.06,right=.88,bottom=.09,top=.93,wspace=.22,hspace=.25)
     fig.colorbar(points,ax=list(axes.flat),fraction=.025,pad=.025,label='Sensor backlog at each panel end / packets')
     atomic_figure(fig,output/f'trajectory_01_{horizon:02d}.png')
+    evaluation_safety(env,output)
     rows=env.rows;x=np.arange(1,len(rows)+1)
     fig,axes=plt.subplots(1,2,figsize=(13,4.5))
     axes[0].plot(x,[r['max_backlog'] for r in rows],label='Maximum')
@@ -106,6 +109,7 @@ def full_evaluation(env, output):
                 if i in r['action_ids'] and r['soc_after'][i]>0:
                     ax.add_patch(Circle(b,env.radius,color=COLORS[i],alpha=.018))
                     ax.scatter(*b,s=5,color=COLORS[i])
+        mark_events(ax,rows,float(env.world['time']['low_step_sec']),env.cfg['check_every'],env.size)
         ax.set(xlim=(0,env.size),ylim=(0,env.size),aspect='equal',xlabel='East / m',ylabel='North / m',
                title=f'Steps {rows[0]["step"]}-{rows[-1]["step"]} | collected {len({i for r in rows for i in r["covered_ids"]})}/{env.m}')
         ax.grid(alpha=.15)
@@ -113,7 +117,7 @@ def full_evaluation(env, output):
         bx.plot(x,[r['max_backlog'] for r in rows],label='Maximum')
         bx.plot(x,[r['mean_backlog'] for r in rows],label='Mean')
         bx.set(xlabel='Physical step',ylabel='Packets',ylim=(0,vmax*1.05));bx.grid(alpha=.15);bx.legend(fontsize=8)
-    fig.suptitle('Complete deterministic evaluation | every step shown\nSolid: service; dashed: actual return; shading: footprints; reset jumps omitted',fontsize=12)
+    fig.suptitle('Complete deterministic evaluation | X: death; diamond: unsafe check | every step shown\nSolid: service; dashed: actual return; shading: footprints; reset jumps omitted',fontsize=12)
     fig.legend(handles=[Line2D([0],[0],c=COLORS[i],label=f'U{i}') for i in range(env.n)],
                ncol=env.n,loc='lower center')
     fig.subplots_adjust(left=.055,right=.91,bottom=.08,top=.9,hspace=.22,wspace=.25)
@@ -128,6 +132,7 @@ def smooth(values, window=10):
 
 def training(history, losses, evals, output):
     output = Path(output)
+    training_safety(history,evals,output)
     fig, axes = plt.subplots(2, 2, figsize=(13,8))
     if history:
         x = [r['training_steps'] for r in history]

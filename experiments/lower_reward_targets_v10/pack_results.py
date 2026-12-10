@@ -28,6 +28,8 @@ def main():
         paths.extend(p for p in directory.rglob('*') if p.suffix in ('.json','.png','.gz'))
     for directory in sorted((run/'provenance').glob('*')):
         paths.extend(p for p in directory.iterdir() if p.suffix in ('.json','.zip'))
+    if (run/'safety_backfill').is_dir():
+        paths.extend(p for p in (run/'safety_backfill').rglob('*') if p.suffix in ('.json','.jsonl','.png'))
     paths.extend(sorted((run/'episode_traces').glob('*.json.gz'))[-3:])
     manifest=dict(run=str(run),checkpoints_included=False,files={},skipped=[])
     with ZipFile(output,'x',compression=ZIP_DEFLATED,compresslevel=5) as archive:

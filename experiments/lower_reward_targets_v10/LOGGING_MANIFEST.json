@@ -1,0 +1,63 @@
+{
+  "version": "v10_safety_logging_v1",
+  "scope": "logging and event-count correction only",
+  "unchanged": [
+    "reward",
+    "observations",
+    "agent",
+    "configs",
+    "energy physics",
+    "dispatch",
+    "SAC update schedule"
+  ],
+  "checks": [
+    "600-step x4 exact physics/reward/RNG parity",
+    "service depletion and return depletion after prior penalty",
+    "unsafe alive vs actual death, pre-reset location, no repeat stopped counts",
+    "actual old V10 checkpoint load and exact resume",
+    "fresh300-step CLI logging and old-checkpoint5-step CLI resume",
+    "saved trace backfill, event maps/curves and result packaging"
+  ],
+  "installed_files": [
+    "environment.py",
+    "train.py",
+    "plots.py",
+    "pack_results.py",
+    "README.md",
+    "safety_diagnostics.py",
+    "safety_plots.py",
+    "backfill_safety.py",
+    "SAFETY_LOGGING.md",
+    "LOGGING_MANIFEST.json"
+  ],
+  "baseline_files_sha256": {
+    "environment.py": "9d2f799c657b064271cd33a63be78139f494cdeb0a455832b39325e8717547e1",
+    "train.py": "7010b501da3f30ee5b066445cec8d68fc9ae76a60c086f2ed6979ee37aaa9aff",
+    "plots.py": "3f8c83352d9b6fd6bfb508e9c38df82dd478a39a14130509b9a41d8f544a51c1",
+    "pack_results.py": "abdc371c4733d8685757c08f7cfa898a2af70c50480537af28d9bd70dbd2544c",
+    "README.md": "81de680798a82e2f6cc12f9415780db5c9e7a6184ad6ba76287979508751725d"
+  },
+  "source_files_sha256": {
+    "agent.py": "038cd4387628b2d1edd40cadb70de63fa13115d860a3182943e9ce824c859113",
+    "backfill_safety.py": "4fabc06ac644b8d6665ea77cbf6b555d31015f38aa0cb06388d201c076f90148",
+    "compare_policies.py": "3a86b6f29c905f9acc37623f70144e00050361021f77ec7029b60a4e6e076d9e",
+    "config.yaml": "3615f663bd5021d32b6e463c50e516bb505388f94d31e1db5bfadf86e7ddbd12",
+    "config_shared_oldest.yaml": "ccb6b3f7c595f5614053354c21cdcac0820948c24ec0d2ceba566c93a04e6017",
+    "environment.py": "35c2c621746f25250a319bd681e2aa8cffd0b25b5a5455176dc9ce24ff4bb2ec",
+    "environment.yaml": "59089c2206779a43006b5fc62993f66c84bfa9a0fe9bd576f99b29af4a1199ee",
+    "evaluate.py": "350d93e2e7cdc5e41d943e1671a416f2beffbeb57183865db104656be09f0df6",
+    "pack_critic.py": "16525acf45618c530a2818261d69dcf30ed34ebf897c3642b0dbb77b83eeb228",
+    "pack_results.py": "704da3dad487e300e5c980b258cc1d05c7537b5c4f7c249f7d73646beff8e37a",
+    "plots.py": "787385167e55143a467d987f5576306ec2e593090126c2f853ce72006c9c5d7b",
+    "README.md": "430d7750e77c56708a42c671aa2f6187c627ef0731e3c7c308e2725591c68fb6",
+    "redraw.py": "4ba0847b1c686ba27828db8dab0f8c78e4c40169f0502612a7e147b707c10ff6",
+    "safety_diagnostics.py": "bb19f78a7db29bf5116b50c7c828dee753611187b69636c92333ce2eb8a1e538",
+    "SAFETY_LOGGING.md": "f0ef516fcf34fe64ba6e8160a7a2e75ff3f111300d8b7960f309dedf297260e2",
+    "safety_plots.py": "46b712c11e4b634fe97e9178afb9c5d9c4ab5500174a327e252353e572a80406",
+    "train.py": "0e6762b17fa78759d18a09381df4ba344970fc813082e5758ca7500a2aa4cafb",
+    "verify.py": "a99493fe995b7cc8c7bfdda698e336b5c287024afee5f594c7dec06560371550",
+    "verify_shared.py": "b9661af474a546875e2cd1a60d0e751d7809939f4eadb7c780ac72111c28b170"
+  },
+  "formal_training_started": false,
+  "parallel_training_implemented": false
+}
