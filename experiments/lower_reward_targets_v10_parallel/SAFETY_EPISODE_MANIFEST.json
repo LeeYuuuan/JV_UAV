@@ -1,0 +1,25 @@
+{
+  "version": "safety_episode_v2_return_fixed_v2",
+  "date": "2026-12-16",
+  "files_sha256": {
+    "safety_plots.py": "c811560708fd82902c53cca8e4dd4932626eed1c0b5f38f4e055fa772f95535e",
+    "redraw_safety.py": "acd1f7de7a92656051992cea2f6874563f857dbf27db8038b59bce920f3724cb",
+    "config_shared_return_fixed_v2.yaml": "097dce8146baf86c1493c7062728426c73df2bc0e2442f4d0f417c19f8c7bcef",
+    "SAFETY_EPISODE_V2.md": "c7882f44ba98a0989ca7437bde42c5976dd24d0ed2ee77aada16dc6d829b015e"
+  },
+  "tests": [
+    "100training+30eval coordinates and event totals",
+    "synthetic mixed dead/unsafe events and missing legacy counts",
+    "60step paired real physics,11failure events, only intended reward term differs"
+  ],
+  "old_reward": {
+    "fixed": 7.5,
+    "distance": 3.75
+  },
+  "new_reward": {
+    "fixed": 15,
+    "distance": 1.875
+  },
+  "fresh_run_required": true,
+  "formal_training_started": false
+}

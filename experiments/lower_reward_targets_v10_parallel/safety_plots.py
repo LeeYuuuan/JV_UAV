@@ -48,21 +48,57 @@ def evaluation_safety(env,output):
     fig.suptitle(f"Actual deaths: {summary['death_count']} | unsafe checks: {summary['unsafe_check_count']} | markers precede home reset")
     fig.tight_layout();save(fig,output/'safety_events.png')
 
+
+def safety_series(history, evals, episode_steps=300):
+    def record(r, evaluation=False):
+        dead=r.get('death_count');unsafe=r.get('unsafe_check_count')
+        return dict(training_episode=r['training_steps']/episode_steps if evaluation else r.get('episode',r['training_steps']/episode_steps),
+                    training_steps=r['training_steps'],seed=r.get('seed'),worker_id=r.get('worker_id'),
+                    dead=dead,unsafe_return=unsafe,total=None if dead is None or unsafe is None else dead+unsafe,
+                    terminated=r.get('terminated'),truncated=r.get('truncated'))
+    return dict(training=[record(r) for r in history],evaluation=[record(r,True) for r in evals])
+
+
+def event_step_counts(events, length):
+    dead=np.zeros(length,dtype=int);unsafe=np.zeros(length,dtype=int)
+    for e in events:
+        step=int(e['episode_step'])
+        if not 1<=step<=length:raise ValueError('Safety event outside physical episode')
+        (dead if e['actual_death'] else unsafe)[step-1]+=1
+    return dict(dead=dead.tolist(),unsafe_return=unsafe.tolist(),total=(dead+unsafe).tolist())
+
+
 def training_safety(history,evals,output):
-    fig,axes=plt.subplots(2,2,figsize=(12,8))
-    for ax,key,title in [(axes[0,0],'death_count','Train actual deaths /episode'),(axes[0,1],'unsafe_check_count','Train unsafe return checks /episode')]:
-        x=[r['training_steps'] for r in history];y=np.array([r.get(key,np.nan) for r in history],float)
-        if x:
-            ax.plot(x,y,alpha=.25,lw=.8,label='Per episode')
-            sm=[float(np.mean(y[max(0,j-9):j+1][np.isfinite(y[max(0,j-9):j+1])])) if np.isfinite(y[max(0,j-9):j+1]).any() else np.nan for j in range(len(y))]
-            ax.plot(x,sm,label='Trailing10 recorded episodes')
-        ax.set_title(title)
-    for ax,key,title in [(axes[1,0],'death_count','Eval actual deaths /episode'),(axes[1,1],'unsafe_check_count','Eval unsafe return checks /episode')]:
-        for seed in sorted({r['seed'] for r in evals}):
-            rr=[r for r in evals if r['seed']==seed];ax.plot([r['training_steps'] for r in rr],[r.get(key,np.nan) for r in rr],label=f'seed{seed}',marker='.',ms=2)
-        ax.set_title(title)
-    for ax in axes.flat:
-        ax.set(xlabel='Training physical steps',ylabel='UAV events');ax.grid(alpha=.2)
-        if ax.lines:ax.legend(fontsize=8)
-    fig.suptitle('Safety over training and evaluation | missing legacy measurements remain gaps')
-    fig.tight_layout();save(fig,Path(output)/'safety_curves.png')
+    output=Path(output);cfgpath=output/'resolved_config.json'
+    cfg=json.loads(cfgpath.read_text(encoding='utf-8'))['training'] if cfgpath.exists() else {}
+    length=cfg.get('episode_steps',300);series=safety_series(history,evals,length)
+    styles=[('dead','#c62828','Actual deaths','o'),('unsafe_return','#d18a00','Unable to return','s'),('total','#252525','Total events','x')]
+    seeds=sorted({r['seed'] for r in evals});n=1+len(seeds);cols=2;rows=max(1,(n+1)//2)
+    fig,axes=plt.subplots(rows,cols,figsize=(13,3.6*rows),squeeze=False)
+    def draw(ax,records,title):
+        records=sorted(records,key=lambda r:r['training_episode'])
+        for key,color,label,marker in styles:
+            vals=[np.nan if r[key] is None else r[key] for r in records]
+            ax.plot([r['training_episode'] for r in records],vals,color=color,label=label,marker=marker,ms=3 if key=='total' else 2,lw=1.1,alpha=.85)
+        ax.set(title=title,xlabel='Training episode',ylabel='UAV events per episode');ax.set_ylim(bottom=-.15);ax.grid(alpha=.2);ax.legend(fontsize=8)
+    draw(axes.flat[0],series['training'],'Training | each completed episode, including time-limit truncations')
+    for ax,seed in zip(list(axes.flat)[1:],seeds):draw(ax,[r for r in series['evaluation'] if r['seed']==seed],f'Evaluation seed{seed} | each actual eval episode')
+    for ax in list(axes.flat)[n:]:ax.set_visible(False)
+    fig.suptitle('Dead / unable to return / total | missing legacy counts remain gaps\nTotal counts events, not unique UAVs; time-limit truncation alone is not a death',fontsize=11)
+    fig.tight_layout();save(fig,output/'safety_curves.png')
+    # Logs retain all events, even for episodes without saved full trajectories.
+    step_data={};fig,axes=plt.subplots(2,1,figsize=(12,7))
+    for ax,phase,records,filename in [(axes[0],'training',series['training'],'train_safety_events.jsonl'),(axes[1],'evaluation',series['evaluation'],'eval_safety_events.jsonl')]:
+        path=output/filename;events=[]
+        if path.exists():
+            for line in path.read_text(encoding='utf-8').splitlines():
+                if line.strip():events.append(json.loads(line))
+        counts=event_step_counts(events,length);step_data[phase]=dict(recorded_events=len(events),complete_episode_summaries=sum(r['dead'] is not None for r in records),counts=counts,event_log_present=path.exists())
+        for key,color,label,marker in styles:
+            ax.plot(np.arange(1,length+1),counts[key],color=color,label=label,lw=1.1,marker=marker,ms=2,alpha=.85)
+        ax.set(xlim=(1,length),xlabel='Physical step within episode',ylabel='Total recorded UAV events',title=f'{phase.title()} | event log totals at each physical step (1-{length})');ax.set_ylim(bottom=-.15);ax.grid(alpha=.2);ax.legend(fontsize=8)
+        if not path.exists():ax.text(.5,.5,'Event log unavailable; counts cannot be reconstructed',transform=ax.transAxes,ha='center')
+    fig.suptitle('Recorded-event distribution | includes ongoing-episode events already logged\nTraining and evaluation have separate sample sizes; historical missing events are not reconstructed',fontsize=11)
+    fig.tight_layout();save(fig,output/'safety_by_step.png')
+    payload=dict(version='safety_episode_v2',episode_steps=length,total_definition='dead + unsafe_return event counts; not distinct UAVs',series=series,by_physical_step=step_data)
+    tmp=output/'safety_statistics.tmp';tmp.write_text(json.dumps(payload,separators=(',',':'),allow_nan=False),encoding='utf-8');tmp.replace(output/'safety_statistics.json')
