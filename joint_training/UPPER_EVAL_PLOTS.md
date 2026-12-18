@@ -12,7 +12,8 @@ For a quick snapshot while training is still running:
 python3 joint_training/redraw_upper_eval.py joint_training/runs/joint_v1_seed43 --latest
 ```
 
-Output: RUN/upper_eval_plots/eval_FRAME/seed_SEED/.
+New full evals generate these figures automatically inside RUN/eval_FRAME/seed_SEED/.
+Manual script default is now the SAME eval/seed directory; --output can select a separate root.
 - upper_soc.png: all UAVs' actual frame-boundary SOC, including initial state0.
 - upper_counts.png: allocated serving/waiting/charging/dead counts, charging requests,
   actual lower-step mean serving count, cumulative service.

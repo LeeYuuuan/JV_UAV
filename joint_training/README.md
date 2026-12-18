@@ -1,5 +1,9 @@
 # Independent joint training
 
+Latest dual-actor warm start: see DUAL_TRANSFER.md and run_dual_transfer_gpu3.sh.
+New full evaluations automatically include upper_soc.png, upper_counts.png,
+upper_timeline.png and upper_frame_data.csv directly in each eval/seed folder.
+
 This directory is the merged Paper1 MAPPO + current V10 lower SAC experiment.
 All active code/dependencies, configuration, provenance, runs, and results live here.
 The earlier standalone experiments remain untouched.

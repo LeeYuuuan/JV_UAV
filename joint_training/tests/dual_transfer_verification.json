@@ -1,0 +1,32 @@
+{
+  "lower_actual_actor_parity": [
+    {
+      "active_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "input_equal": true,
+      "mean_action_equal": true
+    },
+    {
+      "active_ids": [
+        1,
+        3,
+        5
+      ],
+      "input_equal": true,
+      "mean_action_equal": true
+    },
+    {
+      "active_ids": [],
+      "input_equal": true,
+      "mean_action_equal": true
+    }
+  ],
+  "automatic_eval_figures": true,
+  "upper_note": "actual selected upper weights on server; local upper test actor is explicitly random"
+}

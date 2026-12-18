@@ -28,6 +28,7 @@ def curves(t,out):
     fig.tight_layout();save(fig,out/'loss_curves.png')
 
 def evaluation(payload,out,home,radius,partition):
+    from redraw_upper_eval import draw
     out=Path(out);rr=payload['rows'];sensors=np.array(payload['sensor_xy']);colors=plt.get_cmap('tab10').colors
     fig,axes=plt.subplots(2,2,figsize=(11,10))
     for ax,(start,end) in zip(axes.flat,[(1,20),(21,40),(41,60),(61,80)]):
@@ -50,6 +51,7 @@ def evaluation(payload,out,home,radius,partition):
     frames=payload['frames'];fig,axes=plt.subplots(3,1,figsize=(13,7));prob=np.array([f['probabilities'] for f in frames]).T;roles=np.array([f['roles'] for f in frames]).T;soc=np.array([f['soc'] for f in frames]).T
     for ax,z,title in zip(axes,[prob,roles,soc],['Charging request probabilities','Actual allocated roles:0serve1wait2charge3dead','SOC at frame end']):ax.imshow(z,aspect='auto',origin='lower');ax.set_title(title);ax.set_ylabel('UAV ID')
     axes[-1].set_xlabel('Upper frame');fig.tight_layout();save(fig,out/'upper_requests.png')
+    draw(payload,out,f'{out.parent.name} | {out.name}')
 
 def safety(t,out):
     fig,axes=plt.subplots(2,2,figsize=(12,7));styles=[('death_count','Actual depletion deaths','red'),('unsafe_check_count','Unable to return','orange'),('total','Total events','black')]

@@ -44,7 +44,7 @@ def main():
   t.sac.actor.load_state_dict(d['sac']['actor'],strict=True);imports['lower']=dict(path=str(args.lower_pretrained),sha256=hashlib.sha256(args.lower_pretrained.read_bytes()).hexdigest(),imported='actor only; critics/optimizers/replay fresh')
  t.pretrained=imports
  write(out/'resolved_config.json',dict(version=t.cfg['version'],world=t.world,joint=t.cfg,lower=t.lower,pretrained=imports,upper_actor_features=21,upper_critic_features=38))
- provenance=out/'provenance';provenance.mkdir(exist_ok=True);stamp=str(time.time_ns());sources=[f for folder in ['code','configs'] for f in (ROOT/folder).rglob('*') if f.is_file() and f.suffix in ['.py','.yaml']]+[Path(__file__)]
+ provenance=out/'provenance';provenance.mkdir(exist_ok=True);stamp=str(time.time_ns());sources=[f for folder in ['code','configs'] for f in (ROOT/folder).rglob('*') if f.is_file() and f.suffix in ['.py','.yaml']]+[Path(__file__),ROOT/'redraw_upper_eval.py']
  with zipfile.ZipFile(provenance/f'source_{stamp}.zip','w',zipfile.ZIP_DEFLATED) as z:
   for f in sources:z.write(f,f.relative_to(ROOT))
  write(provenance/f'manifest_{stamp}.json',dict(arguments={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()},start_frames=t.frames,start_low_steps=t.low_steps,sources={str(f.relative_to(ROOT)):hashlib.sha256(f.read_bytes()).hexdigest() for f in sources}))

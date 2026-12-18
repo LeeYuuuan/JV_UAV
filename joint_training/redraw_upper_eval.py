@@ -3,6 +3,7 @@ import argparse
 import csv
 import gzip
 import json
+import time
 from pathlib import Path
 
 import matplotlib
@@ -10,6 +11,23 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap, BoundaryNorm
 import numpy as np
+
+PLOT_VERSION = 2
+OUTPUTS = ('upper_soc.png', 'upper_counts.png', 'upper_timeline.png', 'upper_frame_data.csv')
+
+
+def source_stamp(path):
+    stat = path.stat()
+    return dict(version=PLOT_VERSION, size=stat.st_size, mtime_ns=stat.st_mtime_ns)
+
+
+def completed(path, out):
+    marker = out / '_upper_plot_status.json'
+    try:
+        return (all((out/name).is_file() for name in OUTPUTS)
+                and json.loads(marker.read_text())['source_stamp'] == source_stamp(path))
+    except (OSError, ValueError, KeyError):
+        return False
 
 
 def save(fig, path):
@@ -87,19 +105,45 @@ def draw(payload, out, label):
         writer.writerow(['frame','physical_steps','serving_allocated','waiting_allocated','charging_allocated','dead_allocated','charging_requests','serving_actual_step_mean','cumulative_actual_uav_frames'] + [f'U{u}_soc_end' for u in range(n)])
         for k in range(len(f)):
             writer.writerow([int(f[k]), int(physical_steps[k]), *counts[k].tolist(), int(requests[k].sum()), actual_mean[k], service[:k+1].sum()/10, *soc[k].tolist()])
-    return dict(frames=len(f), physical_steps=len(rows), allocated_serving_uav_frames=int(counts[:,0].sum()), actual_serving_uav_frames=float(service.sum()/10))
+    report = dict(frames=len(f), physical_steps=len(rows), allocated_serving_uav_frames=int(counts[:,0].sum()), actual_serving_uav_frames=float(service.sum()/10))
+    trace = out / 'trace.json.gz'
+    if trace.is_file():
+        marker = out / '_upper_plot_status.json'
+        tmp = marker.with_suffix('.tmp')
+        tmp.write_text(json.dumps(dict(source_stamp=source_stamp(trace), **report), indent=2))
+        tmp.replace(marker)
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run', type=Path)
     parser.add_argument('--latest', action='store_true', help='Only latest complete full evaluation per seed')
-    parser.add_argument('--output', type=Path, help='Default: RUN/upper_eval_plots (separate from training files)')
+    parser.add_argument('--output', type=Path, help='Optional separate output root; default: directly inside each eval/seed directory')
+    parser.add_argument('--watch', type=float, default=0, metavar='SECONDS', help='Keep watching for newly completed traces; e.g. --watch 30')
+    parser.add_argument('--force', action='store_true', help='Redraw existing current-version plots')
     args = parser.parse_args()
+    if args.watch and args.watch < 5: parser.error('--watch must be at least5 seconds')
+    if args.watch and args.latest: parser.error('Use --watch without --latest to backfill every full eval')
     root = args.run.resolve()
+    if not root.is_dir(): parser.error(f'Run directory does not exist: {root}')
+    try:
+        while True:
+            process(root, args)
+            if not args.watch: break
+            time.sleep(args.watch)
+    except KeyboardInterrupt:
+        print('Stopped plot watcher; training is unaffected.', flush=True)
+
+
+def process(root, args):
     traces = sorted(root.glob('eval_*/seed_*/trace.json.gz'))
     complete = []; skipped = []
     for path in traces:
+        destination = (args.output or root) / path.parent.relative_to(root)
+        if completed(path, destination):
+            complete.append(path)
+            continue
         try:
             # A running writer can leave an incomplete gzip. Never draw partial data.
             with gzip.open(path, 'rt', encoding='utf-8') as fp: data = json.load(fp)
@@ -110,21 +154,32 @@ def main():
     if args.latest:
         latest = {p.parent.name: p for p in complete}
         complete = sorted(latest.values())
-    output = args.output or root / 'upper_eval_plots'
+    output = args.output or root
     reports = []
+    generated = 0
     for path in complete:
-        with gzip.open(path, 'rt', encoding='utf-8') as fp: data = json.load(fp)
         relative = path.parent.relative_to(root)
-        report = draw(data, output / relative, f'{relative.parts[0]} | {relative.parts[1]}')
+        destination = output / relative
+        if not args.force and completed(path, destination):
+            reports.append(dict(source=str(path), status='already generated'))
+            continue
+        with gzip.open(path, 'rt', encoding='utf-8') as fp: data = json.load(fp)
+        report = draw(data, destination, f'{relative.parts[0]} | {relative.parts[1]}')
+        # Separate output mode also tracks the original source timestamp.
+        if args.output:
+            (destination/'_upper_plot_status.json').write_text(json.dumps(dict(source_stamp=source_stamp(path), **report)))
         reports.append(dict(source=str(path), **report))
+        generated += 1
         print(f'{relative}: {report}', flush=True)
     if not reports:
-        raise SystemExit('No completed full-evaluation traces found; wait for a full evaluation.')
+        print('No completed full-evaluation traces yet; incomplete files will be retried.', flush=True)
     manifest = dict(source_run=str(root), evaluations=reports, skipped_incomplete=skipped,
                     note='Actual saved full evals only. Light summary-only evaluations cannot be reconstructed. No training/checkpoint access.')
     output.mkdir(parents=True, exist_ok=True)
-    (output / 'index.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
-    print(f'Saved {len(reports)} evaluations to {output}')
+    marker = output / 'upper_eval_plot_index.json'
+    tmp = marker.with_suffix('.tmp')
+    tmp.write_text(json.dumps(manifest, indent=2), encoding='utf-8'); tmp.replace(marker)
+    if generated or not args.watch: print(f'Generated {generated}; complete evaluations {len(reports)}; output {output}', flush=True)
 
 
 if __name__ == '__main__': main()

@@ -71,12 +71,12 @@
   "files_sha256": {
     "MERGE_CONTRACT.md": "88dfd398aef7669b68d3d3ea57fa135716c25889d89ab3a714c6d8d3c91d6018",
     "pack_results.py": "430ea02991b97e17391befc225ebf4bfc3e6a440c376092d53aa16b463da4db6",
-    "README.md": "fd5f2f8b8b5731cd66c56d8cbaf8a8228f4d5b479edab48858e5a01dc0b76df1",
+    "README.md": "ddb50dd4766a115abc9605bc1fd7c899c04e250e8d3a03c15ca65d9f781b48a8",
     "requirements.txt": "79fd1811871be9f63d0157e34be9bfce403a59ca538cd256b7a7e88e38457391",
     "SOURCE_MAP.md": "65d3329606c4b752e3b94d3705f47849dd0070dd7c0139ed2a80db31a235852e",
-    "train.py": "8e104f1e0dcdeb967b4d2ff54c8903561fe5b1e62433cd0548ee2571d817b277",
+    "train.py": "831d8dbe8a99c613ce6c615eee57dd04f12b3cfb5c01978fedc232f0dd5b5ead",
     "code/combined.py": "80b48cf532b7477f7b2b5eec34309ce3bfc3a9dc96070dbec8738dca28f19118",
-    "code/figures.py": "fab41f844766c91fc27cd0eb59cc4f612968646f07a8cc2a5d959713c536cc52",
+    "code/figures.py": "eba74711e6f8b4519ff4a16a47a5d09fbc46d87834c93c0eb8c53a9e2a0b0a50",
     "code/learner.py": "b80f865eff5ca92692a37d86ac07a75cda94c19ce921b3569c84370e5c3c32e2",
     "code/lower_agent.py": "038cd4387628b2d1edd40cadb70de63fa13115d860a3182943e9ce824c859113",
     "code/lower_plots.py": "787385167e55143a467d987f5576306ec2e593090126c2f853ce72006c9c5d7b",
@@ -120,6 +120,16 @@
     "code/vendor/jv_uav/rl/trainer.py": "ccdb837010a8b4cde6c913f82a82a3a8e0d2b67de52327a899162b34f16cab2d",
     "code/vendor/jv_uav/rl/training_env.py": "e9f95b7e4bd942505cc01d0bd3cb0c3c0b23464a7d1de88072e6ff1f0f8c08ec",
     "code/vendor/jv_uav/rl/transfer.py": "b880c42ed09de81318f4a77ac61fbc5cf8159d6c9afd6af2a0cc46a0f247253d",
-    "code/vendor/jv_uav/rl/__init__.py": "d08b7447d6cb035fa18e74010ee186593acdccbf9198b3f71b9cfeaf60a77609"
-  }
+    "code/vendor/jv_uav/rl/__init__.py": "d08b7447d6cb035fa18e74010ee186593acdccbf9198b3f71b9cfeaf60a77609",
+    "redraw_upper_eval.py": "9a76f5e9f73a871b2cd5d7f48a691d1bdfca436848a36738690e793e6e3b8c97",
+    "prepare_upper350.py": "e3cc083135779a2b1b38448f90e3de7d3a14343a828535458e06c317a4f6a2e0",
+    "prepare_lower_transfer.py": "a55bbbb57ac6ea6587a69e26f585368b9609899cbf5f01bb963c9f0d4feac7e7",
+    "run_dual_transfer_gpu3.sh": "de6483f8c05c72b25036b241f866b6bacaeb4baba786e30c06abffbbb694f2c6",
+    "DUAL_TRANSFER.md": "ad47a60a50e54d129eed65cce0d2eced18c50463e5bc14b673e7edee1b98f523",
+    "UPPER350_TRANSFER.md": "bf9afd22676d8bc572cef71fff441f13cd90b67e6d5a83c14841c0419da87537",
+    "UPPER_EVAL_PLOTS.md": "1e99cd2b3cf24198c4a9a1c1a461f1f3dc4cd1d893b488cfc8c8f2ce5a9e31b1",
+    "configs/joint_dual_transfer.yaml": "3a50c709f81f92ff9e06d4aff9f36a818a42f6fb6b8a04794d3dc62d2cd23104",
+    "tests/dual_transfer_verification.json": "060feadf58e5137d90644a43410939eb8115b9a530a8910294b83692cff15e5e"
+  },
+  "latest_extension": "dual actor transfer with automatic full-eval upper figures; no optimizer/reward changes"
 }
