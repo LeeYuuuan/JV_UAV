@@ -1,0 +1,32 @@
+checkpoint_every_frames: 8
+episode_frames: 2
+eval_every_frames: 4
+full_eval_every_frames: 8
+late_sac_updates_per_upper_update: 1
+plot_every_frames: 4
+seed: 43
+stage_switch_sac_updates: 250000
+terminal_failure_tail: true
+upper:
+  actor_architecture: paper1_notebook
+  actor_lr: 0.0001
+  clip: 0.2
+  critic_lr: 0.0001
+  entropy_coef: 0.01
+  epochs: 4
+  gae_lambda: 0.95
+  gamma: 0.95
+  hidden: 512
+  include_own_return_soc: true
+  max_grad_norm: 1.0
+  max_grad_norm_actor: 0.5
+  max_grad_norm_critic: 2.0
+  minibatch_frames: 128
+  observation_mode: current_soc_return_soc
+  paper1_ppo: true
+  reward_scale: 1.0
+  transfer_actor_hidden: 512
+  value_clip: null
+  value_coef: 0.5
+upper_rollout_steps: 1024
+version: joint_v10_paper1_v1

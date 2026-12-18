@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "checks": [
+    "lower-observation parity",
+    "20step noreset",
+    "slot capacities/retention/leave",
+    "arrivalFIFO",
+    "180m clipping",
+    "upper/shared/lower reference responsibility",
+    "GAE masks/bootstrap",
+    "actual SAC+PPO+episode resets",
+    "dense-to-matched stage",
+    "pending transition exact resume",
+    "isolated deterministic evaluation"
+  ]
+}
