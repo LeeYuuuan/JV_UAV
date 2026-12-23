@@ -70,7 +70,7 @@
   "formal_training_started": false,
   "files_sha256": {
     "MERGE_CONTRACT.md": "88dfd398aef7669b68d3d3ea57fa135716c25889d89ab3a714c6d8d3c91d6018",
-    "pack_results.py": "430ea02991b97e17391befc225ebf4bfc3e6a440c376092d53aa16b463da4db6",
+    "pack_results.py": "80035788519c078cd8352f79a6b328ba2cd5cffee35a0e7c518944874dc26177",
     "README.md": "ddb50dd4766a115abc9605bc1fd7c899c04e250e8d3a03c15ca65d9f781b48a8",
     "requirements.txt": "79fd1811871be9f63d0157e34be9bfce403a59ca538cd256b7a7e88e38457391",
     "SOURCE_MAP.md": "65d3329606c4b752e3b94d3705f47849dd0070dd7c0139ed2a80db31a235852e",
@@ -129,7 +129,8 @@
     "UPPER350_TRANSFER.md": "bf9afd22676d8bc572cef71fff441f13cd90b67e6d5a83c14841c0419da87537",
     "UPPER_EVAL_PLOTS.md": "1e99cd2b3cf24198c4a9a1c1a461f1f3dc4cd1d893b488cfc8c8f2ce5a9e31b1",
     "configs/joint_dual_transfer.yaml": "3a50c709f81f92ff9e06d4aff9f36a818a42f6fb6b8a04794d3dc62d2cd23104",
-    "tests/dual_transfer_verification.json": "060feadf58e5137d90644a43410939eb8115b9a530a8910294b83692cff15e5e"
+    "tests/dual_transfer_verification.json": "060feadf58e5137d90644a43410939eb8115b9a530a8910294b83692cff15e5e",
+    "pack_eval_traces.py": "206eb80e3f5b4a852d3d95c92d4341a3bfe5ccd38dc199897484622631715e64"
   },
   "latest_extension": "dual actor transfer with automatic full-eval upper figures; no optimizer/reward changes"
 }

@@ -9,7 +9,7 @@ def main():
  if a.critic:
   import torch
   from learner import Trainer
-  t=Trainer.load(run/'checkpoint.pt','cpu');state=dict(format='merged_critic_v1',world=t.world,cfg=t.cfg,lower=t.lower,frames=t.frames,low_steps=t.low_steps,sac=t.sac.state_dict(),upper=t.upper.state_dict(),replay_samples=t.replay.sample(min(256,len(t.replay.items))) if t.replay.items else [])
+  t=Trainer.load(run/'checkpoint.pt','cpu');state=dict(format='merged_critic_v1',world=t.world,cfg=t.cfg,lower=t.lower,frames=t.frames,low_steps=t.low_steps,episodes=t.episodes,upper_updates=t.upper_updates,sac_updates=t.sac_updates,pretrained=t.pretrained,sac=t.sac.state_dict(),upper=t.upper.state_dict(),replay_samples=t.replay.sample(min(256,len(t.replay.items))) if t.replay.items else [])
   from io import BytesIO
   b=BytesIO();torch.save(state,b)
   with zipfile.ZipFile(out,'x',zipfile.ZIP_DEFLATED) as z:z.writestr('critic_review.pt',b.getvalue())
@@ -18,7 +18,20 @@ def main():
   dirs=sorted(x for x in run.glob('eval_*') if x.is_dir());selected=sorted(set(dirs[:1]+dirs[-3:]))
   for d in selected:files.extend(x for x in d.rglob('*') if x.is_file())
   files+=sorted((run/'episode_traces').glob('*.gz'))[-3:]
+  # Preparation reports identify source training progress, distinct from the new
+  # run's fresh counters. Small JSON only; model/replay files remain excluded.
+  extras={}
+  resolved=json.loads((run/'resolved_config.json').read_text())
+  for level,meta in resolved.get('pretrained',{}).items():
+   raw=meta.get('path',meta.get('source_path'))
+   if not raw:continue
+   source=Path(raw)
+   if not source.is_absolute():source=ROOT.parent/source
+   for name in ['upper350_verification.json','lower_transfer_verification.json']:
+    report=source.parent/name
+    if report.is_file():extras[f'transfer_sources/{level}_{name}']=report.read_bytes()
   with zipfile.ZipFile(out,'x',zipfile.ZIP_DEFLATED,compresslevel=3) as z:
+   for name,data in extras.items():z.writestr(name,data)
    for f in sorted(set(files)):
     if f.suffix=='.jsonl':
      # Keep completed JSON records when packaging a running writer.

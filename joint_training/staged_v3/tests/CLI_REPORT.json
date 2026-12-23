@@ -1,0 +1,29 @@
+{
+  "cuda_complete": {
+    "start_frames": 0,
+    "frames": 128,
+    "new_frames": 128,
+    "wall_seconds": 40.603893499999685,
+    "stages": {
+      "lower_action": 3.7661170000355924,
+      "frame_inclusive": 15.49780480001391,
+      "upper_update": 0.17125429999941844,
+      "checkpoint_save": 0.907956800001557,
+      "sac_update": 9.550324900012129,
+      "plotting": 1.0251897999987705
+    },
+    "stage_scope": "frame_inclusive contains lower actions and learner updates; do not sum it with nested stages",
+    "completed_budget": true,
+    "phase": "complete",
+    "upper_updates": 1,
+    "lower_phase_steps": 1200,
+    "lower_actor_updates": 175
+  },
+  "full_eval_seed_folders_checked": 12,
+  "automatic_source_preparation_passed": true,
+  "upper_fixture_note": "Local upper is explicitly random; actual source350 verified by server preparation. Lower uses genuine uploaded978kactor.",
+  "actual300step_plot_verified": true,
+  "installed_entrypoint_passed": true,
+  "completed_run_extended_by20steps": true,
+  "normal_and_critic_packers_passed": true
+}
