@@ -17,7 +17,18 @@ def main():
   with zipfile.ZipFile(out,'x',zipfile.ZIP_DEFLATED) as z:z.writestr('critic_review.pt',b.getvalue())
  else:
   files=list(run.glob('*.json'))+list(run.glob('*.jsonl'))+list(run.glob('*.png'))+list((run/'provenance').glob('*'))
-  dirs=sorted(x for x in run.glob('eval_*') if x.is_dir());selected=sorted(set(dirs[:1]+dirs[-a.recent_evals:]))
+  dirs=sorted(x for x in run.glob('eval_*') if x.is_dir());selected=set(dirs[:1]+dirs[-a.recent_evals:])
+  events=run/'stage_events.jsonl'
+  if events.is_file():
+   for line in events.read_bytes().splitlines(keepends=True):
+    if not line.endswith(b'\n'):continue
+    event=json.loads(line)
+    # Mid-frame warmup completion is logged before frames increments; its full
+    # evaluation is emitted after that frame, hence check the neighboring counter.
+    for frame in [int(event['frames']),int(event['frames'])+1]:
+     folder=run/f'eval_{frame:08d}'
+     if folder.is_dir():selected.add(folder)
+  selected=sorted(selected)
   for d in selected:files.extend(x for x in d.rglob('*') if x.is_file())
   files+=sorted((run/'episode_traces').glob('*.gz'))[-3:]
   # Preparation reports identify source training progress, distinct from the new
@@ -33,15 +44,15 @@ def main():
     report=source.parent/name
     if report.is_file():extras[f'transfer_sources/{level}_{name}']=report.read_bytes()
   with zipfile.ZipFile(out,'x',zipfile.ZIP_DEFLATED,compresslevel=3) as z:
+   z.writestr('package_manifest.json',json.dumps(dict(run=str(run),recent_evals=a.recent_evals,eval_directories=[d.name for d in selected],stage_evals_included=True,full_checkpoints_included=False),indent=2))
    for name,data in extras.items():z.writestr(name,data)
    for f in sorted(set(files)):
     if f.suffix=='.jsonl':
      # Keep completed JSON records when packaging a running writer.
-     rows=[]
-     for line in f.read_bytes().splitlines(keepends=True):
-      if not line.endswith(b'\n'):continue
-      json.loads(line);rows.append(line)
-     z.writestr(f.relative_to(run).as_posix(),b''.join(rows))
+     with f.open('rb') as source,z.open(f.relative_to(run).as_posix(),'w') as target:
+      for line in source:
+       if not line.endswith(b'\n'):continue
+       json.loads(line);target.write(line)
     else:z.write(f,f.relative_to(run))
  print(out)
 if __name__=='__main__':main()

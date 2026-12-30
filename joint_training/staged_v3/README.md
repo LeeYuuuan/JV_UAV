@@ -81,7 +81,7 @@ Training/loss/eval/safety plots remain; frame logs additionally contain selected
 power,next physical status/full_pending,phase/counters. stage_events.jsonl tracks exact
 phase transitions; lower logs distinguish frozen_mean from exploration actions.
 Full checkpoint overwritten every10000frames,at stage boundaries,and graceful exit;
-only a few named stage checkpoints are retained. The packer includes the latest5full evaluation timepoints plus the initial one by default.
+only a few named stage checkpoints are retained. The packer includes the latest5full evaluation timepoints, initial eval and stage-boundary evals by default.
 
 ## Resume, extend, package
 
