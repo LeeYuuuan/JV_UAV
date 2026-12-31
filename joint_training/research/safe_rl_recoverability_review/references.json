@@ -1,0 +1,98 @@
+[
+  {
+    "title": "Leave No Trace",
+    "year": "2018",
+    "url": "https://arxiv.org/abs/1711.06782",
+    "cited_by": "Recovery [10]",
+    "relevance": "reset policy / reversibility",
+    "review_scope": "primary publication entry and selected relevant passages; not all full texts read"
+  },
+  {
+    "title": "Learning to be Safe: Deep RL with a Safety Critic",
+    "year": "2020",
+    "url": "https://arxiv.org/abs/2010.14603",
+    "cited_by": "Recovery [30]; DEA [17]",
+    "relevance": "safety critic / transfer",
+    "review_scope": "primary publication entry and selected relevant passages; not all full texts read"
+  },
+  {
+    "title": "Dead-ends and Secure Exploration in Reinforcement Learning",
+    "year": "2019",
+    "url": "https://proceedings.mlr.press/v97/fatemi19a.html",
+    "cited_by": "DEA [19]",
+    "relevance": "dead-ends / bridge effect",
+    "review_scope": "primary publication entry and selected relevant passages; not all full texts read"
+  },
+  {
+    "title": "Safe Reinforcement Learning by Imagining the Near Future",
+    "year": "2021",
+    "url": "https://papers.neurips.cc/paper_files/paper/2021/hash/73b277c11266681122132d024f53a75b-Abstract.html",
+    "cited_by": "DEA [22]; DMPS [21]",
+    "relevance": "short safety horizon / model based",
+    "review_scope": "primary publication entry and selected relevant passages; not all full texts read"
+  },
+  {
+    "title": "Safe Reinforcement Learning with Nonlinear Dynamics via Model Predictive Shielding",
+    "year": "2019 preprint / 2021 ACC",
+    "url": "https://arxiv.org/abs/1905.10691",
+    "cited_by": "DMPS [9]",
+    "relevance": "backup recoverability",
+    "review_scope": "primary publication entry and selected relevant passages; not all full texts read"
+  },
+  {
+    "title": "MAMPS: Safe Multi-Agent Reinforcement Learning via Model Predictive Shielding",
+    "year": "2019 preprint",
+    "url": "https://arxiv.org/abs/1910.12639",
+    "cited_by": "DMPS [10]",
+    "relevance": "selective intervention / coupling",
+    "review_scope": "primary publication entry and selected relevant passages; not all full texts read"
+  },
+  {
+    "title": "Safe Reinforcement Learning Using Advantage-Based Intervention",
+    "year": "2021",
+    "url": "https://proceedings.mlr.press/v139/wagener21a.html",
+    "cited_by": "DMPS [6]",
+    "relevance": "SAILR / relative safety advantage",
+    "review_scope": "primary publication entry and selected relevant passages; not all full texts read"
+  },
+  {
+    "title": "Offline Reinforcement Learning with Implicit Q-Learning",
+    "year": "2021 preprint / 2022 ICLR",
+    "url": "https://arxiv.org/abs/2110.06169",
+    "cited_by": "DEA [26]",
+    "relevance": "offline learning / OOD / expectile",
+    "review_scope": "primary publication entry and selected relevant passages; not all full texts read"
+  },
+  {
+    "title": "Safety and Liveness Guarantees through Reach-Avoid Reinforcement Learning",
+    "year": "2021",
+    "url": "https://www.roboticsproceedings.org/rss17/p077.html",
+    "cited_by": "SVF [49]",
+    "relevance": "reach goal / avoid unsafe",
+    "review_scope": "primary publication entry and selected relevant passages; not all full texts read"
+  },
+  {
+    "title": "Safe Reinforcement Learning via Statistical Model Predictive Shielding",
+    "year": "2021",
+    "url": "https://roboticsconference.org/2021/program/papers/026/index.html",
+    "cited_by": "DMPS [40]",
+    "relevance": "uncertainty / high probability safety",
+    "review_scope": "primary publication entry and selected relevant passages; not all full texts read"
+  },
+  {
+    "title": "State-wise Safe Reinforcement Learning: A Survey",
+    "year": "2023 preprint",
+    "url": "https://arxiv.org/abs/2302.03122",
+    "cited_by": "DEA [4]; DMPS [17]",
+    "relevance": "state-wise versus expected constraints",
+    "review_scope": "primary publication entry and selected relevant passages; not all full texts read"
+  },
+  {
+    "title": "Constrained Policy Optimization",
+    "year": "2017",
+    "url": "https://proceedings.mlr.press/v70/achiam17a.html",
+    "cited_by": "Recovery [1]; DEA [8]; SVF [38]; DMPS [3]",
+    "relevance": "CMDP baseline",
+    "review_scope": "primary publication entry and selected relevant passages; not all full texts read"
+  }
+]

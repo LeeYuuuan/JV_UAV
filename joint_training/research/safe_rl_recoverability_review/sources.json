@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Recovery RL",
+    "path": "C:/Users/Lee/Downloads/2010.15920v2.pdf",
+    "pages": 15,
+    "sha256": "3404ef792695647e3900d0e36e608fcf23d261e75f45d16c277206064f2d9af5",
+    "public_url": "https://arxiv.org/abs/2010.15920v2"
+  },
+  {
+    "title": "DEA-RRL",
+    "path": "C:/Users/Lee/Downloads/2306.13944v1.pdf",
+    "pages": 8,
+    "sha256": "9482c3fe5f3b85937da6360149b7743c196ba51d5ead166f753564df28cc34af",
+    "public_url": "https://arxiv.org/abs/2306.13944v1"
+  },
+  {
+    "title": "Safe Value Functions",
+    "path": "C:/Users/Lee/Downloads/2105.12204v4.pdf",
+    "pages": 16,
+    "sha256": "76b2dc286779cca3de25f045ecc7b46c0dc0ec116694b7a3e21aaec78a1826e3",
+    "public_url": "https://arxiv.org/abs/2105.12204v4"
+  },
+  {
+    "title": "DMPS",
+    "path": "C:/Users/Lee/Downloads/dmps.pdf",
+    "pages": 29,
+    "sha256": "57c782ac376ab5ca02e57c349ee70a55dadb862293dca7c6d4f6798e75169eea",
+    "public_url": "https://www.cs.utexas.edu/~isil/dmps.pdf"
+  }
+]
