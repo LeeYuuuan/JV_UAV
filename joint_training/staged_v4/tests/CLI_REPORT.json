@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "kind": "CPU short integration test; upper fixture is random, lower is real transferred V10 actor; not a performance claim",
+  "live_status": {
+    "frames": 128,
+    "low_steps": 1280,
+    "episodes": 64,
+    "upper_updates": 1,
+    "sac_updates": 177,
+    "phase": "complete",
+    "schedule": {
+      "upper_updates": 1,
+      "lower_steps": 1200,
+      "critic_warmup_updates": 2
+    },
+    "lower_phase_steps": 1200,
+    "lower_actor_updates": 175,
+    "critic_warmup_updates": 2,
+    "stopped": true
+  },
+  "wall_seconds": 67.9524180000003,
+  "automatic_upper_diagnostic_figures": 12,
+  "normal_pack_eval_nodes": [
+    "eval_00000000",
+    "eval_00000008",
+    "eval_00000111",
+    "eval_00000128"
+  ],
+  "critic_pack_created": true,
+  "old_v3_code_matches_installed_baseline": true,
+  "production_training_started": false
+}

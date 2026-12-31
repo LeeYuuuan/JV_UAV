@@ -1,0 +1,10 @@
+/runs/
+/results/
+/pretrained/
+/tests/*run*/
+/tests/*.zip
+__pycache__/
+*.pyc
+*.pt
+*.tmp
+*.log
