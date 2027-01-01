@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "kind": "CPU integration only; random upper fixture and real transferred V10 lower actor; not a performance claim",
+  "live_status": {
+    "frames": 128,
+    "low_steps": 1280,
+    "episodes": 64,
+    "upper_updates": 1,
+    "sac_updates": 177,
+    "phase": "complete",
+    "schedule": {
+      "upper_updates": 1,
+      "lower_steps": 1200,
+      "critic_warmup_updates": 2
+    },
+    "lower_phase_steps": 1200,
+    "lower_actor_updates": 175,
+    "critic_warmup_updates": 2,
+    "stopped": true
+  },
+  "resume_status": {
+    "frames": 130,
+    "low_steps": 1300,
+    "episodes": 65,
+    "upper_updates": 1,
+    "sac_updates": 197,
+    "phase": "complete",
+    "schedule": {
+      "upper_updates": 1,
+      "lower_steps": 1220,
+      "critic_warmup_updates": 2
+    },
+    "lower_phase_steps": 1220,
+    "lower_actor_updates": 195,
+    "critic_warmup_updates": 2,
+    "stopped": true
+  },
+  "positive_bonus_log_test": "tests/OVERDUE_REPORT.json",
+  "automatic_new_eval_figures": 12,
+  "normal_package_nodes": [
+    "eval_00000000",
+    "eval_00000008",
+    "eval_00000111",
+    "eval_00000128"
+  ],
+  "critic_package_created": true,
+  "production_training_started": false
+}

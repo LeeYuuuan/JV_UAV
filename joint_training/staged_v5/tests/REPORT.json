@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": [
+    "single600/two500 and matching in-frame SOC projection",
+    "full_pending observed before release; prior waiters promoted before new requests",
+    "waiting can leave before promotion; continuing partial charger retained",
+    "20physicalsteps no artificial reset/refill",
+    "100 randomized zero-return cases match historical allocation, next status, battery, full_pending and FIFO queue",
+    "upper-only PPO updates; lower actor/critics/alpha frozen; clean replay on phase boundary",
+    "critic-only warmup leaves actor and alpha unchanged",
+    "lower-only SAC updates; upper actor/critic fixed; exact resumed next frame including queue/pending/full_pending",
+    "configured lower budget completes at a physical frame boundary"
+  ]
+}

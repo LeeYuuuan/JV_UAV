@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "threshold, linear slope, per-sensor cap, frame cap, same-frame dedup",
+    "a newly cleared sensor cannot earn another overdue bonus at the next frame",
+    "actual physics: ages sampled after arrival before clear; six-UAV overlap dedup; no /10 dilution; lower reward untouched",
+    "early terminal partial frame retains exactly the actual executed renewal bonus",
+    "absolute contribution denominator remains valid even when net reward is zero",
+    "nonzero bonus and exact pre-clear event ages survive the real Trainer frames.jsonl path"
+  ]
+}

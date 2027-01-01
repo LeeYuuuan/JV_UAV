@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "actual actor 35 / critic 50 dimensions and distribution valid",
+    "local / next-low-step radius ages correct; actor+critic independent of actual backlog; no age clipping plateau",
+    "14->21->35 zero-column transfer preserves original logits exactly for arbitrary new features",
+    "reward exact formula, responsibility 0.5 counted once, backlog sensitivity beyond old cap",
+    "executed physical frame uses post-collection backlog and deduplicated union P8, averages actual steps"
+  ]
+}

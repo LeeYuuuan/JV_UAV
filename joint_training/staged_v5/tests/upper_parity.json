@@ -1,0 +1,43 @@
+{
+  "T": 1024,
+  "epochs": 4,
+  "minibatch_frames": 128,
+  "gamma": 0.95,
+  "gae_lambda": 0.95,
+  "entropy": 0.01,
+  "initial_probability_max_abs_error": 0.0,
+  "sampled_actions_identical": true,
+  "gae_max_abs_error": 0.0,
+  "returns_max_abs_error": 0.0,
+  "actor_parameters_after_update_max_abs_error": 0.0,
+  "critic_parameters_after_update_max_abs_error": 0.0,
+  "old_metrics": {
+    "ppo": {
+      "actor_loss": -0.008748713109525852,
+      "critic_loss": 19.263290286064148,
+      "policy_loss": -0.0018664961098693311,
+      "weighted_entropy": 0.0068822172097861775,
+      "entropy": 0.6882217209786177,
+      "approx_kl": 0.005048724722200859,
+      "clipfrac": 0.0007731119621894322,
+      "v_pred_mean": -0.39037968241609633,
+      "v_target_mean": -0.7120278086513281
+    },
+    "minibatches": 32,
+    "return_std": 4.372194316946766,
+    "explained_variance": -1.546546098607493e-05
+  },
+  "new_metrics": {
+    "mappo_actor_loss": -0.008748713109525852,
+    "mappo_value_loss": 19.263290286064148,
+    "mappo_minibatches": 32,
+    "mappo_entropy_coef": 0.01,
+    "mappo_policy_loss": -0.0018664961098693311,
+    "mappo_entropy": 0.6882217209786177,
+    "mappo_weighted_entropy": 0.006882217209786177,
+    "mappo_approx_kl": 0.005048724722200859,
+    "mappo_clipfrac": 0.0007731119621894322,
+    "mappo_value_target_mean": -0.7120277881622314,
+    "mappo_value_prediction_mean": -0.036929212510585785
+  }
+}
